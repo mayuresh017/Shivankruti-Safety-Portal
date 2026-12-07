@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Employees | Shivankruti Safety Portal{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PEOPLE DIRECTORY</div><h1>Employees</h1><p>Register and maintain employee details.</p></div></div>
+<div class="row g-3"><div class="col-xl-4"><div class="panel-card"><div class="panel-head"><div><h2>Add employee</h2><p>Fields marked * are required</p></div></div>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label class="form-label">Employee ID *</label><input class="form-control mb-3" name="employee_code" required>
+<label class="form-label">Full name *</label><input class="form-control mb-3" name="full_name" required>
+<label class="form-label">Department</label><input class="form-control mb-3" name="department">
+<label class="form-label">Designation</label><input class="form-control mb-3" name="designation">
+<label class="form-label">Mobile number</label><input class="form-control mb-3" name="mobile" inputmode="tel">
+<label class="form-label">Joining date</label><input class="form-control mb-4" type="date" name="joining_date">
+<button class="btn btn-primary w-100"><i class="bi bi-person-plus-fill"></i> Save employee</button></form></div></div>
+<div class="col-xl-8"><div class="panel-card"><div class="panel-head"><div><h2>Employee directory</h2><p>{{ employees|length }} matching active employee(s)</p></div></div>
+<form class="search-form mb-3" method="get"><input class="form-control" name="q" value="{{ q }}" data-live-search placeholder="Search by employee ID, name or department (live filter)"><button class="btn btn-outline-primary">Search</button>{% if q %}<a class="btn btn-light" href="{{ url_for('employees') }}">Clear</a>{% endif %}</form>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>EMPLOYEE</th><th>DEPARTMENT</th><th>MOBILE</th><th></th></tr></thead><tbody>
+{% for e in employees %}<tr><td><strong>{{ e.full_name }}</strong><small class="d-block text-muted">{{ e.employee_code }}</small></td><td>{{ e.department or '—' }}</td><td>{{ e.mobile or '—' }}</td><td class="text-end"><a class="btn btn-sm btn-light" href="{{ url_for('edit_employee',employee_id=e.id) }}">Edit</a> <form class="d-inline" method="post" action="{{ url_for('archive_employee',employee_id=e.id) }}" onsubmit="return confirm('Archive this employee? Existing history will remain.');"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger">Archive</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="empty-state">No employees found. Add your first employee using the form.</td></tr>{% endfor %}
+</tbody></table></div></div></div></div>
+{% endblock %}

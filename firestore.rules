@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // All access goes through the Flask server (Admin SDK), never directly from browsers.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+instance/
+shivankruti_safety.db
+# Firebase secrets - NEVER commit or share these
+serviceAccountKey.json
+*-firebase-adminsdk-*.json

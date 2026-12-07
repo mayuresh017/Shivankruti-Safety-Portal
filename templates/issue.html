@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Issue Safety Kit | Shivankruti Safety Portal{% endblock %}
+{% block content %}<div class="page-heading"><div><div class="eyebrow">DISTRIBUTION</div><h1>Issue safety kit</h1><p>Select an employee, tick every safety item they are receiving, and set quantity and size for each. Stock is reduced automatically.</p></div></div>
+<div class="panel-card form-panel"><form method="post" id="issueForm"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="row g-3">
+<div class="col-md-8"><label class="form-label">Employee *</label><select class="form-select" name="employee_id" required><option value="">Select employee</option>{% for e in employees %}<option value="{{ e.id }}" {% if form.employee_id == e.id %}selected{% endif %}>{{ e.employee_code }} — {{ e.full_name }}</option>{% endfor %}</select>{% if not employees %}<small class="text-danger">Add an employee first.</small>{% endif %}</div>
+<div class="col-md-4"><label class="form-label">Issue date *</label><input class="form-control" type="date" name="issue_date" value="{{ form.issue_date }}" max="{{ today }}" required></div>
+
+<div class="col-12">
+<div class="d-flex justify-content-between align-items-end mb-2"><label class="form-label mb-0">Safety items * <span class="text-muted fw-normal">— tick all items issued together</span></label><span class="picker-count"><strong id="selectedCount">0</strong> selected</span></div>
+<div class="item-picker" id="itemPicker">
+{% for i in items %}{% set sel = form.selected.get(i.id) %}
+<div class="item-row {{ 'selected' if sel else '' }} {{ 'out' if i.quantity == 0 else '' }}">
+  <label class="item-check"><input type="checkbox" name="item_ids" value="{{ i.id }}" {% if sel %}checked{% endif %} {% if i.quantity == 0 and not sel %}disabled{% endif %}>
+    <span class="item-info"><strong>{{ i.item_name }}</strong><small>{% if i.quantity == 0 %}Out of stock{% else %}{{ i.quantity }} {{ i.unit }} available{% endif %}</small></span></label>
+  <div class="item-fields">
+    <div><span>Qty</span><input class="form-control form-control-sm" type="number" name="qty_{{ i.id }}" min="1" {% if i.quantity > 0 %}max="{{ i.quantity }}"{% endif %} value="{{ sel.qty if sel else 1 }}"></div>
+    <div><span>Size</span><input class="form-control form-control-sm" name="size_{{ i.id }}" value="{{ sel.size if sel else '' }}" placeholder="e.g. M, 8"></div>
+  </div>
+</div>
+{% else %}<div class="empty-state">No safety items yet. Add stock first.</div>{% endfor %}
+</div></div>
+
+<div class="col-12"><label class="form-label">Remarks</label><textarea class="form-control" name="remarks" rows="2" placeholder="Optional notes, condition or reference">{{ form.remarks }}</textarea></div>
+</div><div class="form-hint mt-3">Each selected item is saved as its own history record (with its own size), all under the same issue date. If any item has insufficient stock, nothing is issued.</div>
+<button class="btn btn-primary mt-4" id="issueBtn" {% if not employees or not items %}disabled{% endif %}><i class="bi bi-check2-circle"></i> Confirm issue & update stock</button></form></div>
+{% endblock %}

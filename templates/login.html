@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Admin Login | Shivankruti Safety Portal{% endblock %}
+{% block content %}
+<div class="login-card">
+  <div class="login-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div>
+  <div class="eyebrow">SHIVANKRUTI CONTRACT · TATA STEEL</div>
+  <h1>Welcome back <span class="wave">👋</span></h1><p class="muted">Sign in to manage employee safety equipment records.</p>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label class="form-label">Admin username</label><input class="form-control mb-3" name="username" required autocomplete="username" placeholder="Enter username" autofocus>
+    <label class="form-label">Password</label>
+    <div class="pw-wrap mb-4"><input class="form-control" type="password" name="password" id="pwInput" required autocomplete="current-password" placeholder="Enter password"><button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
+    <button class="btn btn-primary w-100">Sign in to portal <i class="bi bi-arrow-right"></i></button>
+  </form>
+  <div class="login-foot"><i class="bi bi-shield-lock-fill"></i> Authorized personnel only</div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Edit Employee | Shivankruti Safety Portal{% endblock %}
+{% block content %}<div class="page-heading"><div><div class="eyebrow">PEOPLE DIRECTORY</div><h1>Edit employee</h1><p>Update employee information. Past distribution records remain unchanged.</p></div><a class="btn btn-light" href="{{ url_for('employees') }}"><i class="bi bi-arrow-left"></i> Back</a></div>
+<div class="panel-card form-panel"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<div class="row g-3">
+{% for field,label in [('employee_code','Employee ID *'),('full_name','Full name *'),('department','Department'),('designation','Designation'),('mobile','Mobile number'),('joining_date','Joining date')] %}
+<div class="col-md-6"><label class="form-label">{{ label }}</label><input class="form-control" name="{{ field }}" value="{{ employee[field] or '' }}" {% if field in ['employee_code','full_name'] %}required{% endif %} {% if field=='joining_date' %}type="date"{% endif %}></div>
+{% endfor %}</div><button class="btn btn-primary mt-4">Save changes</button></form></div>{% endblock %}

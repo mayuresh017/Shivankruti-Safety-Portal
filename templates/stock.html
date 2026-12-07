@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Stock Management | Shivankruti Safety Portal{% endblock %}
+{% block content %}<div class="page-heading"><div><div class="eyebrow">INVENTORY</div><h1>Stock management</h1><p>Add received stock and monitor available safety equipment.</p></div></div>
+<div class="row g-3"><div class="col-lg-4"><div class="panel-card"><div class="panel-head"><div><h2>Receive stock</h2><p>New quantity is added to existing stock.</p></div></div><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label class="form-label">Item name *</label>
+<select class="form-select mb-3" name="item_choice" id="itemChoice" required><option value="">Select item</option>{% for i in items %}<option value="{{ i.item_name }}" data-unit="{{ i.unit }}">{{ i.item_name }}</option>{% endfor %}<option value="__new__">＋ Add new item…</option></select>
+<div id="newItemWrap" class="d-none mb-3"><input class="form-control" name="new_item_name" id="newItemName" maxlength="80" placeholder="Enter new item name"></div>
+<label class="form-label">Unit</label><select class="form-select mb-3" name="unit" id="unitSelect">{% for u in units %}<option>{{ u }}</option>{% endfor %}</select>
+<label class="form-label">Quantity received *</label><input class="form-control mb-4" type="number" name="quantity" min="0" required value="0">
+<button class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-down"></i> Add stock</button></form></div></div>
+<div class="col-lg-8"><div class="panel-card"><div class="panel-head"><div><h2>Current inventory</h2><p>Available quantity by safety item</p></div></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>SAFETY ITEM</th><th>UNIT</th><th>AVAILABLE</th><th>STOCK LEVEL</th></tr></thead><tbody>
+{% for i in items %}<tr><td><strong>{{ i.item_name }}</strong></td><td>{{ i.unit }}</td><td><strong>{{ i.quantity }}</strong><div class="stock-bar mt-1" style="width:90px"><span data-qty="{{ i.quantity }}"></span></div></td><td>{% if i.quantity == 0 %}<span class="status-pill danger">Out of stock</span>{% elif i.quantity <= 5 %}<span class="status-pill warning">Low stock</span>{% else %}<span class="status-pill success">In stock</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div></div></div>{% endblock %}

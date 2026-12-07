@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}Dashboard | Shivankruti Safety Portal{% endblock %}
+{% block content %}
+<div class="hero"><div class="hero-inner"><div><h1><span id="greeting">Welcome</span>, {{ session.get('username') }} <span class="wave">👋</span></h1><p>Monitor employee safety equipment and distribution activity in real time.</p></div><a class="btn btn-primary" href="{{ url_for('issue') }}"><i class="bi bi-plus-lg"></i> Issue safety kit</a></div></div>
+
+<div class="quick-row">
+  <a class="quick" href="{{ url_for('employees') }}" style="animation-delay:.05s"><i class="bi bi-person-plus-fill"></i>Add employee</a>
+  <a class="quick" href="{{ url_for('issue') }}" style="animation-delay:.1s"><i class="bi bi-bag-check-fill"></i>Issue kit</a>
+  <a class="quick" href="{{ url_for('stock') }}" style="animation-delay:.15s"><i class="bi bi-box-arrow-in-down"></i>Receive stock</a>
+  <a class="quick" href="{{ url_for('reports') }}" style="animation-delay:.2s"><i class="bi bi-download"></i>Download report</a>
+</div>
+
+<div class="row g-3 metric-row">
+ <div class="col-md-4"><div class="metric-card"><div class="metric-icon blue"><i class="bi bi-people-fill"></i></div><div class="metric-label">Active employees</div><div class="metric-value" data-count="{{ employee_count }}">{{ employee_count }}</div><div class="metric-note">Registered in the portal</div></div></div>
+ <div class="col-md-4"><div class="metric-card"><div class="metric-icon orange"><i class="bi bi-bag-check-fill"></i></div><div class="metric-label">Items distributed</div><div class="metric-value" data-count="{{ issued_count }}">{{ issued_count }}</div><div class="metric-note">Total quantity issued</div></div></div>
+ <div class="col-md-4"><div class="metric-card"><div class="metric-icon green"><i class="bi bi-box-seam-fill"></i></div><div class="metric-label">Available stock</div><div class="metric-value" data-count="{{ stock_count }}">{{ stock_count }}</div><div class="metric-note">Total units currently available</div></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+ <div class="col-lg-8">
+  <div class="panel-card mb-3"><div class="panel-head"><div><h2>Recent distributions</h2><p>Latest safety items issued to employees</p></div><a href="{{ url_for('history') }}">View all →</a></div>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>EMPLOYEE</th><th>ITEM</th><th>QUANTITY</th><th>ISSUE DATE</th></tr></thead><tbody>
+  {% for r in recent %}<tr class="row-in" style="animation-delay:{{ loop.index0 * 0.06 }}s"><td><strong>{{ r.full_name }}</strong><small class="d-block text-muted">{{ r.employee_code }}</small></td><td>{{ r.item_name }}</td><td>{{ r.quantity }} {{ r.unit }}</td><td>{{ r.issue_date }}</td></tr>{% else %}<tr><td colspan="4" class="empty-state">No distribution records yet. Start by issuing a safety item.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+
+  {% if item_stock %}
+  <div class="panel-card"><div class="panel-head"><div><h2>Stock distribution</h2><p>Share of available units by item</p></div></div>
+   <div class="donut-wrap" id="donutWrap" data-items='{{ item_stock|map(attribute="item_name")|list|tojson }}' data-qty='{{ item_stock|map(attribute="quantity")|list|tojson }}'>
+    <div class="donut-center"><svg class="donut" viewBox="0 0 120 120" id="donutSvg"></svg><b><span>{{ stock_count }}<small>UNITS</small></span></b></div>
+    <div class="donut-legend" id="donutLegend"></div>
+   </div></div>
+  {% endif %}
+ </div>
+
+ <div class="col-lg-4"><div class="panel-card"><div class="panel-head"><div><h2>Stock snapshot</h2><p>Current inventory by item</p></div><a href="{{ url_for('stock') }}">Manage →</a></div>
+ {% for item in item_stock %}<div class="stock-line"><div class="stock-top"><div><strong>{{ item.item_name }}</strong><small>{{ item.unit }}</small></div><span class="stock-number {{ 'low' if item.quantity <= 5 else '' }}">{{ item.quantity }}</span></div><div class="stock-bar"><span data-qty="{{ item.quantity }}"></span></div></div>{% else %}<div class="empty-state">No stock items yet.</div>{% endfor %}
+ {% if low_stock %}<div class="stock-warning"><i class="bi bi-exclamation-triangle-fill"></i> {{ low_stock|length }} item type(s) have 5 or fewer units.</div>{% endif %}
+ </div></div>
+</div>
+{% endblock %}
